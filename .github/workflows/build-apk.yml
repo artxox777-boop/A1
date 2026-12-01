@@ -31,6 +31,19 @@ jobs:
         with:
           packages: platform-tools
 
+      - name: Find app files
+        run: |
+          FOUND=$(find . -name package.json -not -path '*/node_modules/*' -not -path './.git/*' | head -1)
+          if [ -z "$FOUND" ]; then
+            echo "ERROR: package.json was not found anywhere in the repository. The app files were not uploaded."
+            exit 1
+          fi
+          DIR=$(dirname "$FOUND")
+          echo "App files found in: $DIR"
+          if [ "$DIR" != "." ]; then
+            (cd "$DIR" && tar cf - --exclude=.github .) | tar xf -
+          fi
+
       - name: Install packages
         run: npm install
 
